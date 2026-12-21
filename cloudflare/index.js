@@ -1,5 +1,6 @@
 import { RequestAdapter, ResponseAdapter } from "./adapter.js";
 import { handler as indexHandler } from "../api/index.js";
+import { handler as pinHandler } from "../api/pin.js";
 import { handler as topLangsHandler } from "../api/top-langs.js";
 
 export default {
@@ -18,7 +19,10 @@ export default {
     if (route === "/") {
       return new Response(
         `<!DOCTYPE html>
+        <html lang="en">
           <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
             <title>GitHub Readme Stats</title>
             <meta name="description" content="⚡ Dynamically generated stats for your github readmes" />
             <link rel="canonical" href="https://github-readme-stats.zcy.dev/" />
@@ -51,12 +55,14 @@ export default {
       });
     }
 
-    if (route === "/api" || route === "/api/top-langs") {
+    if (route === "/api" || route === "/api/top-langs" || route === "/api/pin") {
       try {
         if (route === "/api") {
           await indexHandler(req, res, env);
-        } else {
+        } else if (route === "/api/top-langs") {
           await topLangsHandler(req, res, env);
+        } else {
+          await pinHandler(req, res, env);
         }
 
         const hasError =
