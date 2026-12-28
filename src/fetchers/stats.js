@@ -168,19 +168,41 @@ const statsFetcher = async ({
  *
  * @param {object} variables Fetcher variables.
  * @param {string} token GitHub token.
+ * @param {boolean=} useFetch Use fetch instead of axios.
  * @returns {Promise<import('axios').AxiosResponse>} Axios response.
  *
  * @see https://developer.github.com/v3/search/#search-commits
  */
-const fetchTotalCommits = (variables, token) => {
+const fetchTotalCommits = (variables, token, useFetch = false) => {
+  const url = `https://api.github.com/search/commits?q=author:${variables.login}`;
+  const headers = {
+    "Content-Type": "application/json",
+    Accept: "application/vnd.github.cloak-preview",
+    Authorization: `token ${token}`,
+  };
+
+  if (useFetch) {
+    headers["User-Agent"] = "github-readme-stats";
+    return fetch(url, {
+      method: "GET",
+      headers,
+    }).then(async (resp) => {
+      const contentType = resp.headers.get("Content-Type") || "";
+      const isJson = contentType.includes("application/json");
+      const responseData = isJson ? await resp.json() : await resp.text();
+      return {
+        status: resp.status,
+        statusText: resp.statusText,
+        headers: Object.fromEntries(resp.headers.entries()),
+        data: responseData,
+      };
+    });
+  }
+
   return axios({
     method: "get",
-    url: `https://api.github.com/search/commits?q=author:${variables.login}`,
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/vnd.github.cloak-preview",
-      Authorization: `token ${token}`,
-    },
+    url,
+    headers,
   });
 };
 
